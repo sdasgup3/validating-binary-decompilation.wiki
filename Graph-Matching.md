@@ -19,4 +19,54 @@ In order to remove the spurious edges, we need to know which members of the read
 ## Task 4: Discover aliasing load/stores to normalise the dfg on the decompiled LLVM program [Issue4]()
 In the unoptimized decompiled LLVM program, there is no store forwarding, which makes it hard to see the df relation between the aliasing store and subsequent load. Discovering the aliasing relation will drive the LLVM dfg closer to the binary dfg. 
 
+## Corner cases
+Cosider the scenario:
+```
+X86
+===========
+addq $10, %rbx
 
+addq $20, %rbx
+
+jc .L2
+
+
+L2:
+subq %rbx, %rdx // use-set %rbx
+
+```
+
+
+```
+LLVM
+===========
+/*
+addq $10, %rbx
+*/
+%1 = load *RBX
+%2 = add 10, %1
+
+/*
+addq $20, %rbx
+*/
+%3 = load *RBX
+%4 = add 20, %3
+
+jc .L2
+
+
+L2:
+/*
+subq %rbx, %rdx // use-set %rbx
+*/
+%5 = sub %4, ... 
+```
+
+Case I: Unoptimized: Both llvm dfg is present; unordered
+Our intention: Before L2 we need to add an invariant `rbx == %4`
+
+Case II: Optimized: Both llvm dfg is present; re-ordered
+Our intention: Before L2 we need to add an invariant `rbx == %4`
+
+Case III: Optimized: Only one of the lvm dfgs are present;
+Our intention: Before L2 we need to add an invariant `rbx == %4`
