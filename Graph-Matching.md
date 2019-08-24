@@ -1,7 +1,9 @@
+## A working instance of graph matching
+![](https://github.com/sdasgup3/validating-binary-decompilation/blob/master/docs/misc/matching_snip1.jpg)
+
+
 ## Literature
  - https://www.sciencedirect.com/science/article/pii/0167865583900338
-
-
 
 For the matching following are the prerequisite tasks:
 
