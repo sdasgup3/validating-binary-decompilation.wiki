@@ -38,8 +38,7 @@ public:
 */
 void main_driver(x86Code code /*The x86 code*/) {
   for (each instruction I : Instruction in code(following the control flow)) {
-    for (each node :
-         x86Node of the data - flow graph of I in topological order) {
+    for (x86Node node : dataflow graph of I in topological order) {
       matchNode(node)
     }
   }
@@ -52,24 +51,32 @@ void matchNode(x86Node node) {
   }
 }
 
+
 typedef vector<LLVMNode> tuple;
 MatchedInfo findCandidateLLVMNodes(x86Node node, vector<x86Node> parents) {
   set<MatchedInfo> retval;
 
-  if (parents.size() == 0) { // No parents
+  if (parents.size() == 0) {
 
     auto LLVMBBs = node.getLLVMBB();
     for (auto LLVMBB : LLVMBBs) {
       retval.append(findCandidateLLVMNodesInBB(node, BB));
     }
-  } else {
-    // If 'node' has n parents and each having O(m) LLVM node candidates,
-    // then explore all the nm candidate tuples to check which ones has a path
-    // to node
-    for (each candidate tuple `t` of parents) {
-      if (isReachable(t, node)) {
-        retval.append(t);
-      }
+    return retval;
+  }
+
+  if (some parents have no candidates) {
+    //find the latest parents having candidate LLVM nodes
+  }
+
+
+  // If 'node' has n parents and each having O(m) LLVM node candidates,
+  // then explore all the nm candidate tuples to check which ones has a path
+  // to node
+  for (each candidate tuple `t` of parents) {
+    for (each child of node) {
+    if (isReachable(t, child)) {
+      retval.append(t);
     }
   }
 
@@ -78,10 +85,17 @@ MatchedInfo findCandidateLLVMNodes(x86Node node, vector<x86Node> parents) {
 
 /*
   Return true if each of the members of tuple t can reach a
-  LLVM node corresponding to x86 node node.
+  LLVM node corresponding to x86Node node.
 */
 bool isReachable(tuple t, x86Node node) {
+  if(node == NULL) return false;
 
-
+  if(not reachable) {
+    for (each child of node) {
+      return isReachable(t, child);
+  } else {
+    return false;
+  }
 }
+
 ```
